@@ -26,6 +26,12 @@ class MRLCO():
 
         #self.optimizer = MpiAdamOptimizer(MPI.COMM_WORLD, learning_rate=self.lr, epsilon=1e-5)
         #self.inner_optimizer = tf.compat.v1.train.GradientDescentOptimizer(learning_rate=self.inner_lr)
+
+        """
+        one possible approach is to consider variable learning rate for inner loop as a function of bias and variance of rewards
+        in this case, this file needs to be modified
+        """
+
         self.inner_optimizer = tf.compat.v1.train.AdamOptimizer(learning_rate=self.inner_lr)
         self.outer_optimizer = tf.compat.v1.train.AdamOptimizer(learning_rate=self.outer_lr)
         self.clip_value = clip_value

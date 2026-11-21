@@ -310,7 +310,10 @@ class Seq2SeqNetwork():
                     self.decoder_embeddings,
                     self.decoder_full_length,
                     time_major=self.time_major)
-
+            """
+            one possible approach is to change attention mechanism from Luong to multi-head
+            tensorflow 1.15 doesn't support built-in multi-head attention so it should be implemented manually
+            """
             if self.is_attention:
                 decoder_cell = self._build_decoder_cell(hparams=hparams,
                                                         num_layers=self.num_layers,
