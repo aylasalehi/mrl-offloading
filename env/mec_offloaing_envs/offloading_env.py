@@ -405,6 +405,7 @@ class OffloadingEnvironment(MetaEnv):
 
         return_latency = []
         return_energy = []
+        return_reliability = []
 
         for item in plan:
             i = item[0]
@@ -517,8 +518,9 @@ class OffloadingEnvironment(MetaEnv):
             total_reliability update
             """
             total_reliability *= reliability
+            return_reliability.append(reliability)
 
-        return return_latency, current_FT, total_reliability
+        return return_latency, current_FT, total_reliability, return_reliability
 
 
     def score_func(self, cost, max_time, min_time):
@@ -543,14 +545,24 @@ class OffloadingEnvironment(MetaEnv):
             max_running_time = max_running_time_batch[i]
             min_running_time = min_running_time_batch[i]
 
+            max_reliability = max_reliability_batch[i]
+            min_reliability = min_reliability_batch[i]
+
             task_graph = task_graph_batch[i]
             self.resource_cluster.reset()
             plan = action_sequence_batch[i]
-            cost, task_finish_time, total_reliability = self.get_scheduling_cost_step_by_step(plan, task_graph)
+            cost, task_finish_time, total_reliability, delta_rel = self.get_scheduling_cost_step_by_step(plan, task_graph)
 
             latency = self.score_func(cost, max_running_time, min_running_time)
 
-            score =  np.array(latency)
+            """
+            considering reliability as reward 
+            """
+            reliability = self.score_func(delta_rel, max_reliability, min_reliability)
+
+            #score =  np.array(latency)
+
+            score = np.array(reliability)
             #print("score is", score)
             target_batch.append(score)
             task_finish_time_batch.append(task_finish_time)
@@ -736,7 +748,7 @@ class OffloadingEnvironment(MetaEnv):
                     for action, task_id in zip(plan, task_graph.prioritize_sequence):
                         plan_sequence.append((task_id, action))
 
-                    cos, task_finish_time, task_reliability = self.get_scheduling_cost_step_by_step(plan_sequence, task_graph)
+                    cos, task_finish_time, task_reliability, delta_rel = self.get_scheduling_cost_step_by_step(plan_sequence, task_graph)
                     plans_costs.append(task_finish_time)
 
                     plans_rels.append(task_reliability)
@@ -775,7 +787,7 @@ class OffloadingEnvironment(MetaEnv):
                                        task_graph.prioritize_sequence):
                 plan_sequence.append((task_id, action))
 
-                _, task_finish_time, task_reliability = self.get_scheduling_cost_step_by_step(plan_sequence, task_graph)
+                _, task_finish_time, task_reliability, delta_rel = self.get_scheduling_cost_step_by_step(plan_sequence, task_graph)
 
             cost_batch.append(task_finish_time)
 
