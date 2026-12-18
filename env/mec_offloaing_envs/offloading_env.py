@@ -426,8 +426,7 @@ class OffloadingEnvironment(MetaEnv):
 
                 task_finish_time = FT_locally[i]
 
-                # calculate the energy consumption
-                #energy_consumption = T_l[i] * self.rho * (self.f_l ** self.zeta)
+
 
                 """
                 calculate reliability: local execution
@@ -468,8 +467,7 @@ class OffloadingEnvironment(MetaEnv):
                     """
                     wr_available_time = wr_finish_time
 
-                    # calculate the energy consumption
-                    #energy_consumption = T_ul[i] * self.ptx + T_dl[i] * self.prx
+
 
                 else:
                     ws_start_time = ws_avaliable_time
@@ -499,8 +497,7 @@ class OffloadingEnvironment(MetaEnv):
                     """
                     wr_available_time = wr_finish_time
 
-                    # calculate the energy consumption
-                    #energy_consumption = T_ul[i] * self.ptx + T_dl[i] * self.prx
+
 
                 task_finish_time = wr_finish_time
 
@@ -522,6 +519,9 @@ class OffloadingEnvironment(MetaEnv):
 
         return return_latency, current_FT, total_reliability, return_reliability
 
+    """
+    reward function calculation
+    """
 
     def score_func(self, cost, max_time, min_time):
         return -(cost - min_time) / (max_time - min_time)
